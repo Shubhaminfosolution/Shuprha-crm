@@ -20,6 +20,7 @@ from datetime import timedelta
 from celery.schedules import crontab
 
 
+
 load_dotenv()
 
 
@@ -171,7 +172,7 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "static"),
 ]
 
-
+  
 
 # Security for production
 CSRF_TRUSTED_ORIGINS = [
@@ -195,10 +196,12 @@ CORS_ALLOWED_ORIGINS = [
     "https://shuprha-web.vercel.app",
     "https://crm.shuprha.com",
     "http://localhost:5173",
+    "http://skagroexport.com",
     "http://127.0.0.1:5173",
     "https://shuprha.com",
     "https://www.shuprha.com",
 ]
+
 
 AUTHENTICATION_BACKENDS = [
     'Users.backends.EmailBackend'
@@ -273,3 +276,22 @@ STORAGES = {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
+
+
+
+SHUPRHA_COMPANY = {
+    "name": "Shuprha Marketing",
+    "address": "Pune, Maharashtra",
+    "email": "shuprha.infra@gmail.com",
+    "phone": "9503538860",
+    "website": "https://shuprha.com",
+    "bank_name": "Canara Bank",
+    "account_name": "Shubham Kishor More",
+    "account_number": "2575119003056",
+    "ifsc": "CNRB0002575",
+    "upi_id": "shubhammore0512@axl",
+    "short_name": "SHUPRHA",
+    "tagline": "Digital Growth Agency",
+    "website": "shuprha.com", 
+}
+

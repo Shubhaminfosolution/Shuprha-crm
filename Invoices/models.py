@@ -1,6 +1,5 @@
 from django.db import models
-from django.contrib.auth.models import User
-from django.utils import timezone
+from django.db import models, transaction, IntegrityError
 import datetime
 from django.conf import settings
 
@@ -10,13 +9,15 @@ class ServicePreset(models.Model):
     description      = models.TextField(blank=True)
     default_rate     = models.DecimalField(max_digits=10, decimal_places=2)
     is_active        = models.BooleanField(default=True)
-    created_at       = models.ForeignKey(
+    created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="created_service_presets",
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    
 
     class Meta:
         ordering = ['name']
@@ -36,14 +37,14 @@ def generate_proposal_number():
     new_num = (int(last.proposal_number.split('-')[-1]) + 1) if last else 1
     return f"PROP-{year}-{str(new_num).zfill(3)}"
 
-
 def generate_invoice_number():
     year = datetime.date.today().year
-    last = Invoice.objects.filter(
-        invoice_number__startswith=f'INV-{year}-'
-    ).order_by('-invoice_number').first()
-    new_num = (int(last.invoice_number.split('-')[-1]) + 1) if last else 1
-    return f"INV-{year}-{str(new_num).zfill(3)}"
+    prefix = f'INV-{year}-'
+    existing = Invoice.objects.filter(
+        invoice_number__startswith=prefix
+    ).values_list('invoice_number', flat=True)
+    highest = max((int(n.rsplit('-', 1)[1]) for n in existing), default=0)
+    return f"{prefix}{str(highest + 1).zfill(3)}"
 
 
 # ─────────────────────────────────────────
@@ -86,26 +87,31 @@ class Proposal(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-
     def save(self, *args, **kwargs):
-        if not self.proposal_number:
-            self.proposal_number = generate_proposal_number()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.proposal_number} — {self.title}"
-
-    @property
-    def subtotal(self):
-        return sum(item.amount for item in self.line_items.all())
-
-    @property
-    def gst_amount(self):
-        return (self.subtotal - self.discount) * self.gst_percentage / 100
-
-    @property
-    def total(self):
-        return self.subtotal - self.discount + self.gst_amount
+            if self.proposal_number:
+                return super().save(*args, **kwargs)
+            for _ in range(5):
+                self.proposal_number = generate_proposal_number()
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    self.proposal_number = ''
+                raise IntegrityError('Could not generate a unique proposal number')
+            def __str__(self):
+                return f"{self.proposal_number} — {self.title}"
+    
+            @property
+            def subtotal(self):
+                return sum(item.amount for item in self.line_items.all())
+    
+            @property
+            def gst_amount(self):
+                return (self.subtotal - self.discount) * self.gst_percentage / 100
+    
+            @property
+            def total(self):
+                return self.subtotal - self.discount + self.gst_amount
 
 
 # ─────────────────────────────────────────
@@ -155,9 +161,16 @@ class Invoice(models.Model):
         ordering = ['-created_at']
 
     def save(self, *args, **kwargs):
-        if not self.invoice_number:
+        if self.invoice_number:
+            return super().save(*args, **kwargs)
+        for _ in range(5):
             self.invoice_number = generate_invoice_number()
-        super().save(*args, **kwargs)
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                self.invoice_number = ''
+        raise IntegrityError('Could not generate a unique invoice number')
 
     def __str__(self):
         return f"{self.invoice_number} — {self.title}"

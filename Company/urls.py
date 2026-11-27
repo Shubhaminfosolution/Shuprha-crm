@@ -35,7 +35,7 @@ urlpatterns = [
     path("api/v1/", include("Activities.urls")),
     path("api/v1/", include("Ads.urls")),
     path("api/v1/", include("Tasks.urls")),
-    path('invoices/', include('Invoices.urls', namespace='invoices')),
+    path("api/v1/", include("Invoices.urls")),
     path("", include("Billings.urls")),
     path("api/v1/blog/", include("Blog.urls")),
     path("", homepage, name="home"),

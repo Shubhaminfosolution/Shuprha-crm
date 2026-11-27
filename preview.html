@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>INV-2026-001</title>
+<style>@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "DejaVu Sans", Helvetica, Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #1a1a2e;
+}
+
+.page { position: relative; min-height: 296mm; padding-bottom: 24mm; }
+.cell { display: table-cell; vertical-align: top; }
+
+/* Header */
+.header {
+  display: table; width: 100%;
+  background: #1a1a2e; color: #ffffff;
+  padding: 12mm 14mm 9mm;
+  border-bottom: 1.4mm solid #e8345e;
+}
+.header .right { text-align: right; }
+.brand { font-size: 22px; font-weight: bold; letter-spacing: 4px; margin-bottom: 2mm; }
+.light { color: #9a9ab0; font-size: 9px; }
+.doc-title { font-size: 30px; font-weight: bold; letter-spacing: 3px; color: #e8345e; margin-bottom: 2mm; }
+.hrow { color: #9a9ab0; font-size: 9px; margin-top: 1.2mm; }
+.hrow strong { color: #ffffff; }
+
+.content { padding: 0 14mm; }
+
+/* Billed to box */
+.info-box {
+  display: table; width: 100%;
+  background: #f3f3f6; border-radius: 3mm;
+  padding: 6mm 7mm; margin-top: 9mm;
+}
+.info-box .cell { width: 50%; }
+.label { font-size: 7.5px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: #e8345e; }
+.info-name { font-size: 13px; font-weight: bold; margin: 2mm 0 1mm; }
+.info-sub { color: #9a9ab0; font-size: 9px; }
+
+/* Items table */
+table.items { width: 100%; border-collapse: collapse; margin-top: 9mm; }
+table.items th {
+  background: #1a1a2e; color: #ffffff; text-align: left;
+  font-size: 7.5px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3.5mm 4mm;
+}
+table.items td { padding: 3.8mm 4mm; border-bottom: 0.3mm solid #e6e6ee; }
+table.items tbody tr:nth-child(even) td { background: #f8f8fa; }
+table.items .idx { width: 12mm; color: #b0b0c0; }
+table.items th.idx { color: #ffffff; }
+table.items .amt, table.items th.amt { text-align: right; }
+table.items td.amt { font-weight: bold; color: #6b6b80; white-space: nowrap; }
+.qty { color: #9a9ab0; font-size: 9px; }
+
+/* Totals */
+table.totals { width: 46%; margin-left: 54%; margin-top: 4mm; border-collapse: collapse; }
+table.totals td { padding: 2.2mm 4mm; }
+table.totals .amt { text-align: right; white-space: nowrap; }
+table.totals .muted td { color: #9a9ab0; }
+table.totals .grand td {
+  border-top: 0.3mm solid #dcdce4; padding-top: 5mm;
+  font-size: 13px; font-weight: bold;
+}
+table.totals .grand .amt { color: #e8345e; }
+.paid-tag { text-align: right; margin-top: 3mm; font-weight: bold; letter-spacing: 2px; color: #2f7a4f; }
+
+/* Payment details */
+.pay { margin-top: 9mm; }
+.pay-title {
+  display: inline-block; font-size: 12px; font-weight: bold;
+  padding-bottom: 1.5mm; border-bottom: 0.8mm solid #e8345e; margin-bottom: 3mm;
+}
+.pl { color: #9a9ab0; font-size: 9px; }
+.pv { font-weight: bold; font-size: 9px; margin-bottom: 0.6mm; }
+
+/* Note box */
+.note { background: #fcecef; border-radius: 2.5mm; padding: 4mm 5mm; margin-top: 8mm; font-size: 9px; }
+.note-b { color: #e8345e; font-weight: bold; }
+.note .info-sub { margin-top: 1.5mm; }
+
+/* Footer */
+.footer {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: #1a1a2e; color: #9a9ab0;
+  text-align: center; font-size: 8.5px; padding: 5mm 10mm;
+}
+.footer strong { color: #ffffff; }</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="cell">
+      <div class="brand">SHUPRHA</div>
+      <div class="light">shuprha.com &nbsp;|&nbsp; Pune, Maharashtra</div>
+      <div class="light">shuprha.infra@gmail.com</div>
+    </div>
+    <div class="cell right">
+      <div class="doc-title">INVOICE</div>
+      <div class="hrow">Invoice No: <strong>INV-2026-001</strong></div>
+      <div class="hrow">Date: <strong>25 November 2026</strong></div>
+      <div class="hrow">Due Date: <strong>10 December 2026</strong></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="info-box">
+      <div class="cell">
+        <div class="label">Billed To</div>
+        <div class="info-name">Shubham More</div>
+        
+        <div class="info-sub">Shubhammore0512@gmail.com</div>
+        <div class="info-sub">9503538860</div>
+      </div>
+      <div class="cell">
+        <div class="label">Invoice For</div>
+        <div class="info-name">Test proposal</div>
+        <div class="info-sub">Digital Growth Agency</div>
+      </div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr><th class="idx">#</th><th>Service Description</th><th class="amt">Amount</th></tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="idx">1</td>
+          <td>SEO</td>
+          <td class="amt">Rs. 5,000/-</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <table class="totals">
+      <tr class="muted"><td>Subtotal</td><td class="amt">Rs. 5,000/-</td></tr>
+      
+      
+      <tr class="grand"><td>TOTAL DUE</td><td class="amt">Rs. 5,000/-</td></tr>
+      
+    </table>
+    
+
+    <div class="pay">
+      <div class="pay-title">Payment Details</div>
+      <div class="pl">Bank Name</div><div class="pv">Canara Bank</div>
+      <div class="pl">Account Name</div><div class="pv">Shubham Kishor More</div>
+      <div class="pl">Account Number</div><div class="pv">2575119003056</div>
+      <div class="pl">IFSC Code</div><div class="pv">CNRB0002575</div>
+      <div class="pl">UPI ID</div><div class="pv">shubhammore0512@axl</div>
+    </div>
+
+    <div class="note">
+      <div><span class="note-b">NOTE:</span>
+        Please share payment screenshot or UTR number after transfer. Thank you!
+      </div>
+      <div class="info-sub">For any queries contact: shuprha.infra@gmail.com</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>SHUPRHA — Digital Growth Agency</strong>
+    shuprha.com &nbsp;|&nbsp; Pune, Maharashtra &nbsp;|&nbsp; shuprha.infra@gmail.com
+  </div>
+
+</div>
+</body>
+</html>

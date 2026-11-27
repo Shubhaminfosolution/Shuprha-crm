@@ -1,0 +1,97 @@
+{% load invoice_extras %}<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{{ invoice.invoice_number }}</title>
+<style>{{ css|safe }}</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="cell">
+      <div class="brand">{{ company.short_name }}</div>
+      <div class="light">{{ company.website }} &nbsp;|&nbsp; {{ company.address }}</div>
+      <div class="light">{{ company.email }}</div>
+    </div>
+    <div class="cell right">
+      <div class="doc-title">INVOICE</div>
+      <div class="hrow">Invoice No: <strong>{{ invoice.invoice_number }}</strong></div>
+      <div class="hrow">Date: <strong>{{ invoice.issue_date|date:"d F Y" }}</strong></div>
+      <div class="hrow">Due Date: <strong>{{ invoice.due_date|date:"d F Y" }}</strong></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="info-box">
+      <div class="cell">
+        <div class="label">Billed To</div>
+        <div class="info-name">{{ invoice.lead.first_name }} {{ invoice.lead.last_name }}</div>
+        {% if invoice.lead.company_name %}<div class="info-sub">{{ invoice.lead.company_name }}</div>{% endif %}
+        {% if invoice.lead.email %}<div class="info-sub">{{ invoice.lead.email }}</div>{% endif %}
+        {% if invoice.lead.phone %}<div class="info-sub">{{ invoice.lead.phone }}</div>{% endif %}
+      </div>
+      <div class="cell">
+        <div class="label">Invoice For</div>
+        <div class="info-name">{{ invoice.title }}</div>
+        <div class="info-sub">{{ company.tagline }}</div>
+      </div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr><th class="idx">#</th><th>Service Description</th><th class="amt">Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for item in line_items %}
+        <tr>
+          <td class="idx">{{ forloop.counter }}</td>
+          <td>{{ item.description }}{% if item.quantity != 1 %} <span class="qty">· {{ item.quantity|floatformat:"-2" }} × {{ item.unit_price|inr }}</span>{% endif %}</td>
+          <td class="amt">{% if item.amount == 0 %}Included{% else %}{{ item.amount|inr }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <table class="totals">
+      <tr class="muted"><td>Subtotal</td><td class="amt">{{ invoice.subtotal|inr }}</td></tr>
+      {% if invoice.discount %}
+      <tr class="muted"><td>Discount</td><td class="amt">− {{ invoice.discount|inr }}</td></tr>
+      {% endif %}
+      {% if invoice.amount_paid %}
+      <tr class="muted"><td>Total</td><td class="amt">{{ invoice.total|inr }}</td></tr>
+      <tr class="muted"><td>Paid</td><td class="amt">{{ invoice.amount_paid|inr }}</td></tr>
+      <tr class="grand"><td>BALANCE DUE</td><td class="amt">{{ invoice.balance_due|inr }}</td></tr>
+      {% else %}
+      <tr class="grand"><td>TOTAL DUE</td><td class="amt">{{ invoice.total|inr }}</td></tr>
+      {% endif %}
+    </table>
+    {% if invoice.payment_status == 'paid' %}<div class="paid-tag">PAID</div>{% endif %}
+
+    <div class="pay">
+      <div class="pay-title">Payment Details</div>
+      {% if company.bank_name %}<div class="pl">Bank Name</div><div class="pv">{{ company.bank_name }}</div>{% endif %}
+      {% if company.account_name %}<div class="pl">Account Name</div><div class="pv">{{ company.account_name }}</div>{% endif %}
+      {% if company.account_number %}<div class="pl">Account Number</div><div class="pv">{{ company.account_number }}</div>{% endif %}
+      {% if company.ifsc %}<div class="pl">IFSC Code</div><div class="pv">{{ company.ifsc }}</div>{% endif %}
+      {% if company.upi_id %}<div class="pl">UPI ID</div><div class="pv">{{ company.upi_id }}</div>{% endif %}
+    </div>
+
+    <div class="note">
+      <div><span class="note-b">NOTE:</span>
+        {% if invoice.notes %}{{ invoice.notes|linebreaksbr }}{% else %}Please share payment screenshot or UTR number after transfer. Thank you!{% endif %}
+      </div>
+      <div class="info-sub">For any queries contact: {{ company.email }}</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>{{ company.short_name }} — {{ company.tagline }}</strong>
+    {{ company.website }} &nbsp;|&nbsp; {{ company.address }} &nbsp;|&nbsp; {{ company.email }}
+  </div>
+
+</div>
+</body>
+</html>
