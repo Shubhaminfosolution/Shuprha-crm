@@ -297,3 +297,7 @@ SHUPRHA_COMPANY = {
     "website": "shuprha.com", 
 }
 
+
+
+
+CORS_URLS_REGEX = r"^/api/.*$"

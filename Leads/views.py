@@ -19,6 +19,12 @@ from rest_framework import status
 from django.contrib.auth import logout
 from Users.permissions import IsAdmin, IsManager, IsSales, IsInternalOrClient
 import csv
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
+
+
+
 
 
 class LeadViewSet(ModelViewSet):
@@ -345,3 +351,60 @@ class AppointmentViewSet(ModelViewSet):
     def partial_update(self, request, *args, **kwargs):
         kwargs['partial'] = True
         return self.update(request, *args, **kwargs)
+
+
+
+
+
+class CaptureThrottle(AnonRateThrottle):
+    rate = "20/min"
+
+class PublicLeadCaptureView(APIView):
+    authentication_classes = []
+    permission_classes = []
+    throttle_classes = [CaptureThrottle]
+
+    def post(self, request, token):
+        source = (
+            LeadCaptureSource.objects.select_related("business")
+            .filter(token=token, is_active=True)
+            .first()
+        )
+        if not source:
+            return Response({"detail": "Invalid key"}, status=403)
+
+        origin = request.headers.get("Origin")
+        if origin and origin.rstrip("/") != source.allowed_domain.rstrip("/"):
+            return Response({"detail": "Origin not allowed"}, status=403)
+
+        data = request.data
+
+        # honeypot, bots fill this
+        if data.get("website"):
+            return Response({"success": True}, status=201)
+
+        first_name = (data.get("first_name") or "").strip()[:100]
+        phone = (data.get("phone") or "").strip()[:15]
+        if not first_name or not phone:
+            return Response(
+                {"detail": "first_name and phone are required"}, status=400
+            )
+
+        # dedupe on phone within the same business
+        exists = Lead.objects.filter(
+            business=source.business, phone=phone, is_deleted=False
+        ).exists()
+        if not exists:
+            Lead.objects.create(
+                business=source.business,
+                first_name=first_name,
+                last_name=(data.get("last_name") or "").strip()[:100],
+                email=(data.get("email") or "").strip(),
+                phone=phone,
+                notes=(data.get("message") or "")[:1000],
+                source="website",
+                source_platform=source.name[:50],
+                status="new",
+            )
+
+        return Response({"success": True, "message": "Lead captured"}, status=201)

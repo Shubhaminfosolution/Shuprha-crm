@@ -1,7 +1,7 @@
 from django.db import models
 from django.conf import settings
 from Ads.models import Business, AdForm
-
+import secrets
 
 class Lead(models.Model):
 
@@ -134,3 +134,24 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.lead.first_name} - {self.date_time}"
+
+
+class LeadCaptureSource(models.Model):
+    business = models.ForeignKey(
+        Business,
+        on_delete=models.CASCADE,
+        related_name="capture_sources",
+    )
+    name = models.CharField(max_length=120)  # e.g. "Bella Casa landing page"
+    token = models.CharField(max_length=64, unique=True, editable=False)
+    allowed_domain = models.CharField(max_length=255)  # e.g. https://clientsite.com
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.token:
+            self.token = secrets.token_urlsafe(32)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name} ({self.business})"
